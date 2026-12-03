@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  cinecat-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cinecat-web
+    restart: unless-stopped
+    ports:
+      - "80:3000"
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+    volumes:
+      - ./data:/app/data

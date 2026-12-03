@@ -1,0 +1,4 @@
+data/store.json
+data/secret.key
+*.log
+node_modules/

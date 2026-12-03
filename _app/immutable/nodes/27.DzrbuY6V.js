@@ -1,0 +1,1 @@
+import{Dt as e,Et as t}from"../chunks/BpaIgoJf.js";import"../chunks/xihTtKlq.js";import{t as n}from"../chunks/Tmzay_3J.js";import{t as r}from"../chunks/B3pzGXtk.js";function i(i,a){e(a,!0),r(i,{get category(){return n.params.category}}),t()}export{i as component};

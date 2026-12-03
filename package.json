@@ -1,0 +1,19 @@
+{
+  "name": "vishv",
+  "version": "1.0.0",
+  "description": "Vishv movie and TV streaming web application",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "serve": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "cinecat",
+    "movie-web",
+    "streaming",
+    "sveltekit"
+  ],
+  "author": "",
+  "license": "ISC"
+}

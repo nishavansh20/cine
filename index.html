@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+	<head><script src="/config.js?v=20261203a"></script>
+		<meta charset="utf-8" />
+		<!-- First paint is black, never white: the real colours arrive with the stylesheet. -->
+		<style>
+			html {
+				background: #000;
+				color-scheme: dark;
+			}
+/* Styles for the account modal and the My List / Top 250 pages. Uses the site's own colour variables. */
+.vs-body{display:flex;flex-direction:column;gap:18px;color:var(--color-type-emphasis,#fff)}
+.vs-sec{display:flex;flex-direction:column;gap:8px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.vs-sec:last-child{border-bottom:0;padding-bottom:0}
+.vs-h{font-size:14px;font-weight:600;color:rgba(255,255,255,.85);margin:0}
+.vs-lab{font-size:13px;font-weight:500;color:rgba(255,255,255,.6)}
+.vs-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vs-row.sp{justify-content:space-between}
+.vs-row>.vs-in{flex:1 1 160px}
+.vs-in{flex:none;min-width:0;width:100%;box-sizing:border-box;padding:12px 14px;font:inherit;font-size:14px;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;outline:none;transition:border-color .2s,background-color .2s}
+.vs-in:focus-visible{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.09)}
+.vs-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:12px 16px;font:inherit;font-size:14px;font-weight:600;line-height:1.2;text-decoration:none;color:#fff;background:rgba(255,255,255,.1);border:0;border-radius:999px;transition:scale .2s,background-color .2s,color .2s}
+.vs-btn:hover{background:rgba(255,255,255,.17)}
+.vs-btn:active{scale:.97}
+.vs-btn:focus-visible{outline:2px solid rgba(255,255,255,.85);outline-offset:2px}
+.vs-btn:disabled{opacity:.55;cursor:not-allowed}
+.vs-btn.main{color:#000;background:#fff}
+.vs-btn.main:hover{background:#e5e7eb}
+.vs-btn.bad{background:var(--color-buttons-danger,#b3261e)}
+.vs-btn.sm{padding:8px 12px;font-size:13px}
+.vs-btn.full{width:100%}
+.vs-btn svg{width:16px;height:16px;flex-shrink:0}
+.vs-note{margin:0;font-size:13px;color:rgba(255,255,255,.6)}
+.vs-note.ok{color:#86efac}
+.vs-note.bad{color:#f87171}
+.vs-badge{display:inline-block;padding:2px 8px;font-size:11px;font-weight:600;color:rgba(255,255,255,.75);background:rgba(255,255,255,.1);border-radius:999px}
+.vs-badge.host{color:#000;background:#fff}
+.vs-user{display:flex;flex-direction:column;gap:8px;padding:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px}
+.vs-user+.vs-user{margin-top:8px}
+.vs-uname{font-size:14px;font-weight:600}
+/* Bottom nav: seven tabs must fit on phones. */
+@media (width<640px){
+  .bottom-tabs.svelte-qzbt73{overflow-x:auto;scrollbar-width:none}
+  .bottom-tabs.svelte-qzbt73::-webkit-scrollbar{display:none}
+  .bottom-tabs.svelte-qzbt73 .tab.svelte-qzbt73{padding:12px 10px}
+}
+/* ---- Pages: My List and Top 250 ---- */
+.vs-page{width:min(1180px,100vw - 1.5rem);margin:0 auto;padding:0 0 140px;box-sizing:border-box;color:var(--color-type-emphasis,#fff)}
+.vs-wrap{display:flex;flex-direction:column}
+.vs-title{font-size:30px;font-weight:700;letter-spacing:-.01em;margin:0 0 18px}
+.vs-tabs,.vs-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.vs-tab{cursor:pointer;min-height:40px;padding:0 16px;font:inherit;font-size:14px;font-weight:600;color:rgba(255,255,255,.7);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:999px;transition:scale .2s,background-color .2s,color .2s}
+.vs-tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+.vs-tab:active{scale:.97}
+.vs-tab.on{color:#000;background:#fff;border-color:#fff}
+.vs-lhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.vs-lhead h2{font-size:22px;font-weight:700;margin:0}
+.vs-lhead small{color:rgba(255,255,255,.55);font-weight:400;font-size:14px}
+.vs-page .vs-h{font-size:18px;font-weight:700;margin:22px 0 12px;color:#fff}
+.vs-page .vs-h small{color:rgba(255,255,255,.55);font-weight:400;font-size:14px;margin-left:6px}
+.vs-msg{padding:28px 4px;color:rgba(255,255,255,.6);font-size:14px}
+.vs-empty-card{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:22px;background:var(--surface-base,#0b0b0d);border:1px solid var(--line,rgba(255,255,255,.1));border-radius:20px;color:rgba(255,255,255,.7)}
+.vs-empty-card p{margin:0}
+.vs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.vs-card{position:relative;cursor:default;border-radius:14px;transition:opacity .3s,transform .3s}
+.vs-card.gone{opacity:0;transform:scale(.94)}
+/* Poster card: same hover, glow and reveal as the main page cards (MediaCard / tile). */
+.vs-poster{aspect-ratio:2/3;isolation:isolate;background-color:#ffffff0d;border-radius:14px;position:relative;overflow:hidden;transition:transform .42s var(--ease-out-expo,cubic-bezier(.16,1,.3,1)),box-shadow .3s var(--ease-out-expo,cubic-bezier(.16,1,.3,1))}
+.vs-poster:before{content:"";z-index:1;border-radius:inherit;pointer-events:none;position:absolute;inset:0;box-shadow:inset 0 0 0 1px #ffffff1a}
+.vs-poster:after{content:"";z-index:1;pointer-events:none;opacity:0;transition:opacity .25s var(--ease-out-expo,cubic-bezier(.16,1,.3,1));background-color:#ffffff12;position:absolute;inset:0}
+.vs-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#17171a;transition:scale .6s var(--ease-out-expo,cubic-bezier(.16,1,.3,1))}
+.vs-card{outline:none;-webkit-tap-highlight-color:transparent}
+.vs-card:focus-visible .vs-poster:before{box-shadow:inset 0 0 0 2px #ffffffe6}
+.vs-card:focus-visible .vs-poster:after{opacity:1}
+.vs-card.go:active .vs-poster{scale:.985}
+@media (hover:hover){.vs-card.go:hover .vs-poster img{scale:1.04}.vs-card.go:hover .vs-poster:after{opacity:1}}
+@media (hover:hover) and (pointer:fine){
+.vs-card.go:hover{z-index:6}
+.vs-card.go:hover .vs-poster{transform:perspective(900px) translateY(-3px) scale(1.04);box-shadow:0 18px 28px -14px #000000d9}
+.vs-card.go:hover .vs-poster:before{box-shadow:inset 0 0 0 1px #ffffff52}
+.vs-card.go:hover .vs-poster:after{background-image:radial-gradient(circle 170px at 50% 30%,#ffffff4d,#ffffff14 55%,transparent 78%);background-color:#0000}}
+.vs-grid .vs-card{animation:vs-reveal .7s var(--ease-out-expo,cubic-bezier(.16,1,.3,1)) backwards;animation-delay:calc(var(--i,0) * 28ms)}
+.vs-still .vs-card{animation:none}
+@keyframes vs-reveal{0%{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.vs-grid .vs-card{animation:none}.vs-poster,.vs-poster img{transition:none}}
+html[data-motion=reduced] .vs-grid .vs-card{animation:none}
+.vs-ct{padding:8px 2px 0}
+.vs-cn{font-size:14px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vs-ct small{color:rgba(255,255,255,.55);font-size:12px}
+.vs-card.dragging{opacity:.4}
+.vs-card.drop-before::before,.vs-card.drop-after::after{content:"";position:absolute;top:0;bottom:0;width:3px;background:#fff;border-radius:2px}
+.vs-card.drop-before::before{left:-9px}
+.vs-card.drop-after::after{right:-9px}
+.vs-cb{position:absolute;top:.625rem;z-index:20;width:2.25rem;height:2.25rem;border-radius:9999px;border:1px solid #ffffff1a;background-color:color-mix(in srgb,var(--surface-base,#16161a) 72%,transparent);color:#fff;display:grid;place-items:center;padding:0;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .22s var(--ease-out-expo,cubic-bezier(.16,1,.3,1)),background-color .18s,color .18s,scale .12s}
+.vs-cb:before{content:"";position:absolute;inset:-4px;border-radius:9999px}
+.vs-cb:hover{background-color:color-mix(in srgb,var(--surface-base,#16161a) 60%,#ffffff3d)}
+.vs-cb:active{scale:.97}
+.vs-cb:focus-visible{outline:2px solid #ffffffe6;outline-offset:1px}
+.vs-cb svg{width:.85rem;height:.85rem;display:block}
+.vs-more svg{width:1.4rem;height:1.4rem}
+.vs-card:focus-visible .vs-cb,.vs-card:has(:focus-visible) .vs-cb,.vs-cb.on{opacity:1;pointer-events:auto}
+@media (hover:hover){.vs-card:hover .vs-cb{opacity:1;pointer-events:auto}}
+@media (hover:none){.vs-cb{opacity:1;pointer-events:auto}}
+.vs-bm,.vs-done{left:.625rem}
+.vs-more{right:.625rem}
+.vs-bm.on,.vs-done.on{color:#000;background-color:#fff;border-color:#0000}
+.vs-bm.on svg{fill:currentColor}
+.vs-done{border:2px solid #fff;color:transparent}
+.vs-done:hover{background-color:#fff;color:#000}
+.vs-cat{margin:26px 0;border-radius:16px}
+.vs-cat.drop-on{outline:2px dashed rgba(255,255,255,.5);outline-offset:8px}
+.vs-cat-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:19px;font-weight:700;border-left:3px solid rgba(255,255,255,.5);padding-left:12px;margin-bottom:14px}
+.vs-cat-h small{color:rgba(255,255,255,.55);font-size:14px;font-weight:400}
+.vs-sort{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;color:rgba(255,255,255,.6)}
+.vs-sort select,.vs-sel{background:#141416;color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;font:inherit;font-size:14px}
+.vs-empty{color:rgba(255,255,255,.6);font-size:14px;padding:18px;border:1px dashed rgba(255,255,255,.15);border-radius:14px}
+.vs-hint{color:rgba(255,255,255,.55);font-size:13px;margin-bottom:6px}
+.vs-filterbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:18px}
+.vs-fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:rgba(255,255,255,.6)}
+.vs-fld .vs-in{flex:none;width:auto;min-width:120px}
+.vs-rank{position:absolute;left:10px;bottom:8px;z-index:2;font-size:clamp(38px,4.4vw,56px);font-weight:800;line-height:.8;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px #ffffffc2;filter:drop-shadow(0 2px 6px #000000b3);pointer-events:none}
+.vs-score{color:rgba(255,255,255,.55);font-size:12px}
+.vs-grid.static .vs-card{cursor:default}
+@media (max-width:560px){.vs-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}.vs-sort{margin-left:0;width:100%}}
+.vs-sec.vs-row{flex-direction:row}
+.vs-rename{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vs-rename .vs-in{width:220px;flex:none;padding:8px 12px;font-size:14px}
+.vs-card.go{cursor:pointer}
+.vs-sect{font-size:13px;color:rgba(255,255,255,.6);margin:0 0 6px}
+.vs-chk{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.75);margin:0 0 16px}
+.vs-chk input{width:16px;height:16px}
+.vs-fld .vs-in{padding:8px 10px;border-radius:12px;font-size:14px}
+		</style>
+		<link rel="preconnect" href="https://wsrv.nl" crossorigin />
+		<link rel="icon" href="/favicon.ico?v=3" />
+		<meta itemprop="image" content="/android-chrome-192x192.png?v=3" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1.0, user-scalable=no"
+		/>
+		<meta name="text-scale" content="scale" />
+		<meta name="description" content="Watch your favorite shows and movies for free! (っ'ヮ'c)" />
+		<link rel="manifest" href="/manifest.json" />
+		<!-- analytics removed -->
+
+		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3" />
+		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=3" />
+		<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#120f1d" />
+		<meta name="msapplication-TileColor" content="#120f1d" />
+		<meta name="theme-color" content="#000000" />
+
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+		<!-- Vishv Preview Embed -->
+		<meta property="twitter:card" content="summary_large_image" />
+		<meta property="twitter:image" content="/embed-preview.png?v=3" />
+		<meta property="og:image" content="/embed-preview.png?v=3" />
+
+		<!-- iOS PWA splash screens -->
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+			href="/splash_screens/iPhone_15_Pro_Max__iPhone_15_Plus__iPhone_14_Pro_Max_landscape.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+			href="/splash_screens/iPhone_15_Pro__iPhone_15__iPhone_14_Pro_landscape.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+			href="/splash_screens/iPhone_14_Plus__iPhone_13_Pro_Max__iPhone_12_Pro_Max_landscape.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+			href="/splash_screens/iPhone_14__iPhone_13_Pro__iPhone_13__iPhone_12_Pro__iPhone_12_landscape.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+			href="/splash_screens/iPhone_13_mini__iPhone_12_mini__iPhone_11_Pro__iPhone_XS__iPhone_X_landscape.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+			href="/splash_screens/iPhone_11_Pro_Max__iPhone_XS_Max_landscape.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+			href="/splash_screens/iPhone_11__iPhone_XR_landscape.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)"
+			href="/splash_screens/iPhone_8_Plus__iPhone_7_Plus__iPhone_6s_Plus__iPhone_6_Plus_landscape.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+			href="/splash_screens/iPhone_8__iPhone_7__iPhone_6s__iPhone_6__4.7__iPhone_SE_landscape.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+			href="/splash_screens/4__iPhone_SE__iPod_touch_5th_generation_and_later_landscape.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+			href="/splash_screens/12.9__iPad_Pro_landscape.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+			href="/splash_screens/11__iPad_Pro__10.5__iPad_Pro_landscape.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+			href="/splash_screens/10.9__iPad_Air_landscape.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+			href="/splash_screens/10.5__iPad_Air_landscape.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+			href="/splash_screens/10.2__iPad_landscape.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+			href="/splash_screens/9.7__iPad_Pro__7.9__iPad_mini__9.7__iPad_Air__9.7__iPad_landscape.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)"
+			href="/splash_screens/8.3__iPad_Mini_landscape.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+			href="/splash_screens/iPhone_15_Pro_Max__iPhone_15_Plus__iPhone_14_Pro_Max_portrait.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+			href="/splash_screens/iPhone_15_Pro__iPhone_15__iPhone_14_Pro_portrait.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+			href="/splash_screens/iPhone_14_Plus__iPhone_13_Pro_Max__iPhone_12_Pro_Max_portrait.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+			href="/splash_screens/iPhone_14__iPhone_13_Pro__iPhone_13__iPhone_12_Pro__iPhone_12_portrait.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+			href="/splash_screens/iPhone_13_mini__iPhone_12_mini__iPhone_11_Pro__iPhone_XS__iPhone_X_portrait.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+			href="/splash_screens/iPhone_11_Pro_Max__iPhone_XS_Max_portrait.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+			href="/splash_screens/iPhone_11__iPhone_XR_portrait.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+			href="/splash_screens/iPhone_8_Plus__iPhone_7_Plus__iPhone_6s_Plus__iPhone_6_Plus_portrait.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+			href="/splash_screens/iPhone_8__iPhone_7__iPhone_6s__iPhone_6__4.7__iPhone_SE_portrait.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+			href="/splash_screens/4__iPhone_SE__iPod_touch_5th_generation_and_later_portrait.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+			href="/splash_screens/12.9__iPad_Pro_portrait.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+			href="/splash_screens/11__iPad_Pro__10.5__iPad_Pro_portrait.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+			href="/splash_screens/10.9__iPad_Air_portrait.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+			href="/splash_screens/10.5__iPad_Air_portrait.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+			href="/splash_screens/10.2__iPad_portrait.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+			href="/splash_screens/9.7__iPad_Pro__7.9__iPad_mini__9.7__iPad_Air__9.7__iPad_portrait.png"
+		/>
+		<link
+			rel="apple-touch-startup-image"
+			media="screen and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"
+			href="/splash_screens/8.3__iPad_Mini_portrait.png"
+		/>
+
+		<!-- Web fonts (DM Sans, Lato, PT Serif): <link>s here load in parallel with the
+			app CSS, unlike a CSS @import. -->
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+			media="print"
+			onload="this.media='all'"
+		/>
+		<link href="/_app/immutable/entry/start.BSSyHHwC.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/COJbqrgx.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BpaIgoJf.js" rel="modulepreload">
+		<link href="/_app/immutable/entry/app.CWCSfFc9.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/uBIymjUX.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/xihTtKlq.js" rel="modulepreload">
+		<link href="/_app/immutable/nodes/0.ChOePweS.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DLajk7Yi.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/C-h02dR3.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/4OZkegAm.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/yQVveSsg.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Ra0EPdA8.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/D5yUE6La.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/oqlwWhLB.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Tmzay_3J.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BLhiYcpS.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/D0Y_1tJn.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/MF2rT9FS.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/_izEsJQA.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BaarVPiN.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/C01FWxkq.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DboIgyKO.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Dn0C3_rf.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/r1b54S7H.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Ba-fVbJU.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/D_5c00Pd.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BrwWjGAU.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BPWuzbiM.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DjEmOMVL.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/9yrfaPYI.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/B15LZ5lT.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BwUL54-b.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/byMtKTX2.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/_ZEB9Yyz.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/C3Ofsrdw.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/LeNb8L4N.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/QAwExaXo.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BRf5KToz.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/m_2MqkRL.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CthHyAua.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/_xIgFLfQ.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/B6tYVoy9.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CNxN1_lr.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Cht9hcVA.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/Bzlb-bms.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DbVmSNgT.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CV0GnDYk.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DXs79BNI.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/ohPuJFF8.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/FwPWg-Hs.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BeevJVpo.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CnAbg-fe.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/RF55REYC.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DKGPzBDf.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/wEBKgZSJ.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/BlYCruuE.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/DSv82qji.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/CTrKwCcl.js" rel="modulepreload">
+		<link href="/_app/immutable/chunks/GOCWV0dz.js" rel="modulepreload">
+		
+		<link href="/_app/immutable/assets/Spinner.C8Ybxt6n.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/Orb.C25u5hYE.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/CatLogo.PzIG3y0j.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/ErrorPart.2oKSnz9m.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/BannerLocation.B3Znv9eS.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/Navigation.Vdsl3yZt.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/0.DcW2LsAl.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/ErrorCard.CDUJmQsX.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/ErrorCardInPlainModal.BNrrB3Ih.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/PaletteDialog.D9DPOE0y.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/ShaderBackground.B5Ea85Ls.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/OverlayPortal.BJt2aCK0.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/ModalFrame.CBQI_vzF.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/QualityInfoButton.CHW055Wc.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/NavArrow.BaAWidx8.css" rel="stylesheet">
+		<link href="/_app/immutable/assets/DetailsModal.CdFdV2Wx.css" rel="stylesheet">
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">
+			<script>
+				{
+					__sveltekit_1t8nv8f = {
+						base: ""
+					};
+
+					const element = document.currentScript.parentElement;
+
+					Promise.all([
+						import("/_app/immutable/entry/start.BSSyHHwC.js"),
+						import("/_app/immutable/entry/app.CWCSfFc9.js")
+					]).then(([kit, app]) => {
+						kit.start(app, element);
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>

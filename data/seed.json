@@ -1,0 +1,40 @@
+{
+ "users": {
+  "buddy": {
+   "password": "scrypt:32768:8:1$xdUc4y2O8kxE1fpP$56006e8b3918088e6931b1ab0395aba7f0b4be3a97a57d7fee09ec1f597fe64e1f1fa7774d2fe0ffcc0f22805ec3c0c3e8468d0338b866646d58cdba63a9e2f1",
+   "role": "host"
+  },
+  "admin": {
+   "password": "scrypt:32768:8:1$wjy1F2fDmdJJmKX9mjanCw==$fa7da32099290788b439dd63a5c825fef9569287fb51114d88ea8a0219c6d55202397795dbfe1a0b842d5474a0af87571f763895ef72e67418d5673b38546fbf",
+   "role": "host"
+  }
+ },
+ "entries": [
+  {
+   "user": "buddy",
+   "media_type": "movie",
+   "tmdb_id": 969681,
+   "title": "Spider-Man: Brand New Day",
+   "poster": "/bjiS5ipwxb9JFy3XRRN4OAilSeX.jpg",
+   "watchlist": 1,
+   "watched": 0,
+   "rating": null,
+   "review": "",
+   "updated": "2026-10-26 15:14:00"
+  },
+  {
+   "user": "buddy",
+   "media_type": "tv",
+   "tmdb_id": 220542,
+   "title": "The Apothecary Diaries",
+   "poster": "/sJZcy8QsOPuRPiCfoCWVB3r9Ohg.jpg",
+   "watchlist": 1,
+   "watched": 0,
+   "rating": null,
+   "review": "",
+   "updated": "2026-10-27 03:10:07"
+  }
+ ],
+ "layouts": {},
+ "titles": {}
+}

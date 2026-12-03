@@ -1,0 +1,1 @@
+import"./BpaIgoJf.js";import{r as e}from"./COJbqrgx.js";import"./C-h02dR3.js";import{t}from"./Tmzay_3J.js";import{n}from"./DFXlBj68.js";function r(e){return t.url.searchParams.get(e)}function i(r,i){let a=new n(t.url);i?a.searchParams.set(r,i):a.searchParams.delete(r),e(a,{replaceState:!1,noScroll:!0,keepFocus:!0})}export{i as n,r as t};

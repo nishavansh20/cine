@@ -1,0 +1,1 @@
+import{r as e}from"./COJbqrgx.js";import"./C-h02dR3.js";import{t}from"./Tmzay_3J.js";import{n}from"./GOCWV0dz.js";import{t as r}from"./DfAasmLS.js";function i(n){let r=`${n}${t.url.search}`;e(r)}function a(){let t=r(`redirect`);e(t??`/`)}function o(){n(!0),a()}export{i as n,o as t};
