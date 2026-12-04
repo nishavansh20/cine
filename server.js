@@ -659,7 +659,11 @@ const PRIVATE = /^\/(data|tools|node_modules|api\.js|tmdbproxy\.js|server\.js|pa
 const server = http.createServer((req, res) => {
   let rawPath = '/';
   try { rawPath = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch (e) { /* bad url */ }
-
+  if (rawPath === '/health' || rawPath === '/ping') {
+    res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store', 'Content-Length': 2 });
+    res.end(req.method === 'HEAD' ? undefined : 'ok');
+    return;
+  }
   if (rawPath.startsWith('/api/')) {
     apiHandle(req, res, rawPath).catch((err) => {
       console.error(err);
